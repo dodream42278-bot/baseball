@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>숫자야구 ⚾ - Premium Edition</title>
+    <!-- Google Fonts for premium typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Confetti canvas for celebratory effects -->
+    <canvas id="confettiCanvas"></canvas>
+
+    <!-- Main Game Container -->
+    <div class="game-container">
+        <!-- Toast Notification -->
+        <div id="toast" class="toast" role="alert">메시지</div>
+
+        <!-- 1. Start / Landing Screen -->
+        <div id="startScreen" class="screen active">
+            <div class="landing-header">
+                <div class="baseball-icon-anim">⚾</div>
+                <h1>숫자야구</h1>
+                <p class="subtitle">Premium Baseball Arcade Game</p>
+            </div>
+
+            <!-- Difficulty Settings -->
+            <div class="settings-card">
+                <h3>게임 모드 설정</h3>
+                <div class="mode-selector">
+                    <button id="mode3Btn" class="mode-btn active" data-digits="3">
+                        <span class="mode-title">3자리 숫자</span>
+                        <span class="mode-desc">보통 (기회 9회)</span>
+                    </button>
+                    <button id="mode4Btn" class="mode-btn" data-digits="4">
+                        <span class="mode-title">4자리 숫자</span>
+                        <span class="mode-desc">어려움 (기회 12회)</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Statistics Tracker -->
+            <div class="stats-card">
+                <h3>플레이 기록</h3>
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <span class="stat-value" id="statsGames">0</span>
+                        <span class="stat-label">총 게임</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-value" id="statsWinRate">0%</span>
+                        <span class="stat-label">홈런율</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-value" id="statsBest3">--</span>
+                        <span class="stat-label">최고 (3자리)</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-value" id="statsBest4">--</span>
+                        <span class="stat-label">최고 (4자리)</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Start Action Area -->
+            <div class="start-actions">
+                <button id="startGameBtn" class="btn btn-primary btn-large">플레이 시작</button>
+                <button id="howToPlayBtn" class="btn btn-secondary">게임 규칙 설명</button>
+            </div>
+        </div>
+
+        <!-- 2. Active Game Play Screen -->
+        <div id="playScreen" class="screen">
+            <!-- Game Header -->
+            <header class="header">
+                <button id="homeBtn" class="header-btn" title="홈으로 이동" aria-label="홈으로 이동">🏠</button>
+                <h2 id="gameTitle">숫자야구</h2>
+                <div class="header-right">
+                    <button id="soundToggleBtn" class="header-btn" title="소리 켜기/끄기" aria-label="소리 켜기/끄기">🔊</button>
+                </div>
+            </header>
+
+            <!-- Game Info Bar -->
+            <div class="game-info-bar">
+                <span id="activeModeBadge" class="info-badge">3자리 모드</span>
+                <span id="attemptsBadge" class="info-badge highlight">남은 기회: <strong id="attemptsLeft">9</strong>번</span>
+            </div>
+
+            <!-- History / Guess Log Area -->
+            <div id="historyArea" class="history-area">
+                <!-- JS dynamically injects history cards -->
+                <div class="history-empty">
+                    <p>숫자를 조합하여 확인을 누르세요.</p>
+                    <p class="hint-text">스트라이크(S)와 볼(B) 판정 힌트가 주어집니다.</p>
+                </div>
+            </div>
+
+            <!-- Live Input Display -->
+            <div class="input-display-container">
+                <div id="inputSlots" class="input-slots">
+                    <!-- Slots will be dynamically created based on digit count (3 or 4) -->
+                </div>
+            </div>
+
+            <!-- Custom Virtual Keypad Area -->
+            <div class="keypad-area">
+                <div class="keypad-row">
+                    <button class="key-btn" data-key="1">1</button>
+                    <button class="key-btn" data-key="2">2</button>
+                    <button class="key-btn" data-key="3">3</button>
+                </div>
+                <div class="keypad-row">
+                    <button class="key-btn" data-key="4">4</button>
+                    <button class="key-btn" data-key="5">5</button>
+                    <button class="key-btn" data-key="6">6</button>
+                </div>
+                <div class="keypad-row">
+                    <button class="key-btn" data-key="7">7</button>
+                    <button class="key-btn" data-key="8">8</button>
+                    <button class="key-btn" data-key="9">9</button>
+                </div>
+                <div class="keypad-row">
+                    <button class="key-btn key-utility" id="keyDelete" data-key="delete" title="지우기" aria-label="한 글자 지우기">⌫</button>
+                    <button class="key-btn" data-key="0">0</button>
+                    <button class="key-btn key-submit" id="keySubmit" data-key="submit">확인</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. Game Over / Result Overlay -->
+        <div id="gameOverOverlay" class="overlay">
+            <div class="overlay-card">
+                <div class="celebration-icon" id="resultIcon">🏆</div>
+                <h2 id="resultTitle">홈런! ⚾</h2>
+                <div id="answerReveal" class="answer-reveal">---</div>
+                <p id="resultDesc" class="desc">대단해요! 5번만에 정답을 맞혔습니다.</p>
+                <div class="overlay-actions">
+                    <button id="restartBtn" class="btn btn-primary">다시 시작하기</button>
+                    <button id="overlayHomeBtn" class="btn btn-secondary">메인 화면으로</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. Rules Dialog Modal -->
+    <div id="rulesModal" class="modal-overlay">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2>⚾ 게임 규칙</h2>
+                <button id="closeRulesBtn" class="modal-close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>컴퓨터가 생각한 <strong>서로 다른 숫자</strong>를 맞히는 게임입니다.</p>
+                
+                <div class="rule-hint-box">
+                    <div class="rule-badge-info">
+                        <span class="badge badge-s">S (Strike)</span>
+                        <p>숫자와 자릿수(위치)가 모두 일치하는 경우</p>
+                    </div>
+                    <div class="rule-badge-info">
+                        <span class="badge badge-b">B (Ball)</span>
+                        <p>숫자는 맞지만, 자릿수(위치)가 다른 경우</p>
+                    </div>
+                    <div class="rule-badge-info">
+                        <span class="badge badge-o">OUT</span>
+                        <p>일치하는 숫자가 단 하나도 없는 경우</p>
+                    </div>
+                </div>
+
+                <h3>💡 예시 (정답: 428)</h3>
+                <ul>
+                    <li><strong>123</strong>을 입력하면: <strong>1B</strong> (2가 들어있지만 위치가 다름)</li>
+                    <li><strong>482</strong>를 입력하면: <strong>1S 2B</strong> (4는 자리가 맞고, 8과 2는 자리가 다름)</li>
+                    <li><strong>756</strong>을 입력하면: <strong>OUT</strong> (일치하는 숫자가 없음)</li>
+                    <li><strong>428</strong>을 입력하면: <strong>3S (홈런! 게임 종료)</strong></li>
+                </ul>
+            </div>
+            <div class="modal-footer">
+                <button id="rulesConfirmBtn" class="btn btn-primary">이해했습니다</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Game Script -->
+    <script src="app.js"></script>
+</body>
+</html>
